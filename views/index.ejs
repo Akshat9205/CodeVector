@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Browse 200,000 products with instant category filters and cursor-based pagination." />
+  <title>ProductBrowser — Explore 200k Products</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+  <%
+    const categoryMeta = {
+      'All':         { icon: '🌐', iconClass: 'icon-default',     catClass: 'cat-default'     },
+      'Books':       { icon: '📚', iconClass: 'icon-books',       catClass: 'cat-books'       },
+      'Electronics': { icon: '💻', iconClass: 'icon-electronics', catClass: 'cat-electronics' },
+      'Clothing':    { icon: '👕', iconClass: 'icon-clothing',    catClass: 'cat-clothing'    },
+      'Sports':      { icon: '⚽', iconClass: 'icon-sports',      catClass: 'cat-sports'      },
+      'Grocery':     { icon: '🛒', iconClass: 'icon-grocery',     catClass: 'cat-grocery'     },
+    };
+
+    function getMeta(cat) {
+      return categoryMeta[cat] || categoryMeta['All'];
+    }
+  %>
+
+  <!-- ── Header ──────────────────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="header-inner">
+      <a href="/products" class="logo">
+        <span class="logo-icon">🛍️</span>
+        <span class="logo-text">Product<span>Browser</span></span>
+      </a>
+
+      <div class="header-right">
+        <span class="header-badge">
+          <span class="pulse-dot"></span>
+          200k Products
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Hero ────────────────────────────────────────────────────────────── -->
+  <section class="hero">
+    <div class="hero-eyebrow">✦ Cursor-Paginated Catalogue</div>
+    <h1>Discover <span class="gradient-text">200,000</span> Products</h1>
+    <p class="hero-sub">Filter by category, scroll through results instantly — no offsets, no slowdowns.</p>
+  </section>
+
+  <!-- ── Category Pills ──────────────────────────────────────────────────── -->
+  <nav class="categories-section" aria-label="Category filter">
+    <div class="categories-inner">
+      <span class="cat-label">Filter</span>
+
+      <% ['All','Books','Electronics','Clothing','Sports','Grocery'].forEach(function(cat){ %>
+        <a
+          href="/products<%= cat !== 'All' ? '?category=' + encodeURIComponent(cat) : '' %>"
+          class="cat-pill <%= currentCategory === cat ? 'active' : '' %>"
+        >
+          <%= getMeta(cat).icon %> <%= cat %>
+        </a>
+      <% }); %>
+    </div>
+  </nav>
+
+  <!-- ── Main ────────────────────────────────────────────────────────────── -->
+  <main class="main">
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="results-info">
+        <p class="results-count">
+          Showing <strong><%= products.length %></strong> results
+        </p>
+        <% if (currentCategory !== 'All') { %>
+          <span class="filter-chip">
+            <%= getMeta(currentCategory).icon %> <%= currentCategory %>
+          </span>
+        <% } %>
+        <% if (!nextCursor && products.length > 0) { %>
+          <span class="end-badge">✓ All loaded</span>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Product Grid -->
+    <% if (products.length === 0) { %>
+      <div class="product-grid">
+        <div class="empty-state">
+          <div class="icon">🔍</div>
+          <h2>No products found</h2>
+          <p>Try a different category.</p>
+        </div>
+      </div>
+    <% } else { %>
+
+      <div class="product-grid" id="product-grid">
+        <% products.forEach(function(product) {
+          const meta = getMeta(product.category);
+        %>
+          <div class="product-card">
+
+            <div class="card-top">
+              <div class="product-icon <%= meta.iconClass %>">
+                <%= meta.icon %>
+              </div>
+              <span class="product-category <%= meta.catClass %>">
+                <%= product.category %>
+              </span>
+            </div>
+
+            <h3 class="product-name"><%= product.name %></h3>
+
+            <div class="card-footer">
+              <span class="product-price">₹<%= product.price.toFixed(2) %></span>
+              <div class="card-action" title="Add to cart">＋</div>
+            </div>
+
+          </div>
+        <% }); %>
+      </div>
+
+    <% } %>
+
+    <!-- Pagination -->
+    <div class="pagination">
+      <% if (nextCursor) { %>
+        <a
+          id="load-more-btn"
+          class="btn-load-more"
+          href="/products?cursor=<%= nextCursor %><%= currentCategory !== 'All' ? '&category=' + encodeURIComponent(currentCategory) : '' %>"
+        >
+          <span class="arrow">↓</span>
+          Load More Products
+        </a>
+        <p class="pagination-hint">Cursor-based · no page jumps · instant load</p>
+      <% } else if (products.length > 0) { %>
+        <div class="end-state">
+          <div class="end-icon">🎉</div>
+          <p>You've seen all <strong><%= products.length %></strong> products in this view.</p>
+          <p>Try another category to explore more!</p>
+        </div>
+      <% } %>
+    </div>
+
+  </main>
+
+</body>
+</html>
